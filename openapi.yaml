@@ -1,0 +1,461 @@
+openapi: 3.1.0
+info:
+  title: Clinic front desk and patient queue API
+  version: 1.0.0
+  description: A persistent, no-sign-in front desk workspace for registering
+    patients, managing a family clinic’s daily queue, and recording front-desk
+    visit notes.
+  license:
+    name: UNLICENSED
+servers:
+  - url: /
+    description: Application server
+tags:
+  - name: health
+    description: Health checks
+  - name: patient
+    description: patient operations
+  - name: visit
+    description: visit operations
+  - name: content
+    description: Project content
+security: []
+paths:
+  /api/health:
+    get:
+      operationId: getHealth
+      summary: Check API availability.
+      tags:
+        - health
+      security: []
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectContent"
+        "400": &a1
+          description: Client or server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404": *a1
+        default: *a1
+  /api/patients:
+    get:
+      operationId: listPatients
+      summary: List patients, optionally searching by name or phone.
+      tags:
+        - patient
+      security: []
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProjectContent"
+        "400": &a2
+          description: Client or server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404": *a2
+        default: *a2
+    post:
+      operationId: registerPatient
+      summary: Create a patient and their first waiting visit for today in one
+        transaction.
+      tags:
+        - patient
+      security: []
+      responses:
+        "201":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectContent"
+        "400": &a3
+          description: Client or server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404": *a3
+        default: *a3
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProjectContent"
+  /api/patients/{id}:
+    get:
+      operationId: getPatient
+      summary: Get a patient and their visit history.
+      tags:
+        - patient
+      security: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectContent"
+        "400": &a4
+          description: Client or server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404": *a4
+        default: *a4
+    patch:
+      operationId: updatePatient
+      summary: Correct a patient’s name or phone number.
+      tags:
+        - patient
+      security: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectContent"
+        "400": &a5
+          description: Client or server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404": *a5
+        default: *a5
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProjectContent"
+  /api/visits:
+    get:
+      operationId: listVisits
+      summary: List visits by clinic-local date and optional queue status.
+      tags:
+        - visit
+      security: []
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProjectContent"
+        "400": &a6
+          description: Client or server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404": *a6
+        default: *a6
+    post:
+      operationId: createVisit
+      summary: Add a waiting visit for an existing patient.
+      tags:
+        - visit
+      security: []
+      responses:
+        "201":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectContent"
+        "400": &a7
+          description: Client or server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404": *a7
+        default: *a7
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProjectContent"
+  /api/visits/{id}:
+    get:
+      operationId: getVisit
+      summary: Get a visit with its patient details.
+      tags:
+        - visit
+      security: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectContent"
+        "400": &a8
+          description: Client or server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404": *a8
+        default: *a8
+  /api/visits/{id}/status:
+    patch:
+      operationId: updateVisitStatus
+      summary: Set a visit to waiting, in consultation, or done.
+      tags:
+        - visit
+      security: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectContent"
+        "400": &a9
+          description: Client or server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404": *a9
+        default: *a9
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProjectContent"
+  /api/visits/{id}/notes:
+    patch:
+      operationId: updateVisitNotes
+      summary: Save front-desk notes for a visit.
+      tags:
+        - visit
+      security: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectContent"
+        "400": &a10
+          description: Client or server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404": *a10
+        default: *a10
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProjectContent"
+  /api/queue/summary:
+    get:
+      operationId: getQueueSummary
+      summary: Count today’s visits by status using the configured clinic timezone.
+      tags:
+        - visit
+      security: []
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectContent"
+        "400": &a11
+          description: Client or server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404": *a11
+        default: *a11
+  /api/content:
+    get:
+      operationId: getProjectContent
+      summary: Load project-specific content and configuration
+      tags:
+        - content
+      security: []
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectContent"
+        "400": &a12
+          description: Client or server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404": *a12
+        default: *a12
+components:
+  schemas:
+    HealthResponse:
+      type: object
+      required:
+        - ok
+        - timestamp
+      properties:
+        ok:
+          type: boolean
+        timestamp:
+          type: string
+          format: date-time
+    ProjectContent:
+      type: object
+      required:
+        - title
+        - content
+      properties:
+        title:
+          type: string
+        content:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+    ErrorResponse:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: string
+    HydrationSummary:
+      type: object
+      required:
+        - todayMl
+        - goalMl
+        - weeklyMl
+        - streakDays
+      properties:
+        todayMl:
+          type: number
+        goalMl:
+          type: number
+        weeklyMl:
+          type: number
+        streakDays:
+          type: number
+    Patient:
+      type: object
+      description: A person registered at the clinic.
+      properties:
+        id:
+          type: string
+          description: Unique patient identifier.
+        name:
+          type: string
+          description: Patient’s display name.
+        phone:
+          type: string
+          description: Contact number stored as text to preserve prefixes and leading
+            zeroes.
+        createdAt:
+          type: string
+          format: date-time
+          description: Registration timestamp.
+      required:
+        - id
+        - name
+        - phone
+        - createdAt
+    Visit:
+      type: object
+      description: A patient’s visit, including its queue state and front-desk notes.
+      properties:
+        id:
+          type: string
+          description: Unique visit identifier.
+        patientId:
+          type: string
+          description: Registered patient for this visit.
+        visitDate:
+          type: string
+          format: date
+          description: Clinic-local calendar date used for the Today queue.
+        reason:
+          type: string
+          description: Front-desk reason for visit.
+        status:
+          type: string
+          description: One of waiting, in_consultation, or done.
+        notes:
+          type: string
+          description: Notes entered by front desk staff.
+        createdAt:
+          type: string
+          format: date-time
+          description: Time the visit was added to the queue.
+        updatedAt:
+          type: string
+          format: date-time
+          description: Most recent visit change.
+      required:
+        - id
+        - patientId
+        - visitDate
+        - reason
+        - status
+        - createdAt
+        - updatedAt
+  securitySchemes: {}
